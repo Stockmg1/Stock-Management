@@ -543,9 +543,6 @@ export default function Settings() {
                 </div>
             </div>
 
-                </div>
-            </div>
-
             {/* Company Info & Logo Settings */}
             <div className="glass glass-panel animate-fade-in" style={{ padding: '2rem', marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
