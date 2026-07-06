@@ -96,47 +96,30 @@ function setupDatabase() {
     existingData = sheetStock.getRange(5, 1, existingLastRow - 4, existingLastCol).getValues();
   }
 
-  const masterProducts = [
-    ['ไม้เบญจพรรณ',           'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-0'],
-    ['ไม้สับเชื้อเพลิง',       'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-1'],
-    ['ขี้เลื่อย,ขี้กบ',         'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-2'],
-    ['ไม้ยางพารา',            'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-3'],
-    ['ไม้ยูคาลิปตัส',          'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-4'],
-    ['ไม้ยาว 3 เมตร',         'ไม้แบบ',          'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-5'],
-    ['ไม้มะพร้าว',            'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-6'],
-    ['ไม้ท่อนใหญ่ (เกินขนาด)', 'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-7'],
-    ['ปีกไม้',                'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-8'],
-    ['ไม้มะขาม',             'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-9'],
-    ['เปลือกยูคาหยาบ',       'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-10'],
-    ['ไม้ยูคาลิปตัส (เกินขนาด)', 'ไม้สับเชื้อเพลิง', 'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-11'],
-    ['ไม้ยูคาสับ',             'ไม้สับเชื้อเพลิง',  'กก.', 0, 0, 0, 0, 1, 'สินค้าหมด', '', 'stock-12']
-  ];
+  const masterProducts = [];
 
   if (existingData.length > 0) {
     // พิมพ์ข้อมูลเดิมทับลงไป แต่ขยายขนาดแถวให้รองรับ Header ใหม่
     const updatedRows = existingData.map((row, idx) => {
       const newRow = new Array(stockHeaders.length).fill("");
-      // ก๊อปปี้ข้อมูลเดิม (ค้นหาโดยใช้หัวตารางเดิมถ้าเป็นไปได้ แต่เบื้องต้นใช้ index ไปก่อน)
       for(let i=0; i<Math.min(row.length, stockHeaders.length); i++) {
         newRow[i] = row[i];
       }
-      
-      // ตรวจสอบคอลัมน์ ID (ต้องเป็นคอลัมน์สุดท้ายของ stockHeaders)
       const idColIdx = stockHeaders.length - 1;
       const currentIdVal = String(newRow[idColIdx] || "");
       const isReserved = ['สินค้าหมด', 'ปกติ', 'ใกล้หมด', ''].includes(currentIdVal);
-      
       if (isReserved || !currentIdVal.includes('stock-')) {
-        const matchMaster = masterProducts.find(m => m[0] === row[0]);
-        newRow[idColIdx] = matchMaster ? matchMaster[matchMaster.length - 1] : ("item-" + idx);
+        newRow[idColIdx] = "item-" + idx;
       }
       return newRow;
     });
     sheetStock.getRange(5, 1, updatedRows.length, stockHeaders.length).setValues(updatedRows);
-  } else {
+  } else if (masterProducts.length > 0) {
     sheetStock.getRange(5, 1, masterProducts.length, stockHeaders.length).setValues(masterProducts);
   }
-  sheetStock.getRange(5, 1, Math.max(existingData.length, masterProducts.length, 5), stockHeaders.length).setBorder(true, true, true, true, true, true);
+  
+  const borderRows = Math.max(existingData.length, masterProducts.length, 1);
+  sheetStock.getRange(5, 1, borderRows, stockHeaders.length).setBorder(true, true, true, true, true, true);
 
   // ============================
   // 4. ชีต "สถิติวันทำงาน" (พนักงาน)
@@ -233,42 +216,20 @@ function setupDatabase() {
   
   // คอลัมน์ A: พนักงาน
   sheetData.getRange('A1').setValue('รายชื่อพนักงาน').setFontWeight('bold').setFontSize(14).setBackground('#fff2cc');
-  const employeeNames = [
-    'นายเกรียงไกร  ขาวกา',
-    'นายทิตย์   โอรส',
-    'นายภูวดล ติ่งรุ่งเรือง',
-    'นายอนุชา  โมรา',
-    'นายประเสริฐ  ใจสุข',
-    'นายศรัญญู  ขาวกา',
-    'นายอุเทน  มาบุญ',
-    'นายอุเทน  จันแดง',
-    'นายวันชัย  ไกลโหล',
-    'นายศรายุทธ   มั่นหมาย',
-    'นายประสิทธิ เบ็ญจกุล',
-    'ไม่ระบุ',
-    'นายบุญหลาย  ทองวิธิ',
-    'นายประเทียง   ทวีค้ำคูณ',
-    'นายวิโรจน์  เกตุผักหวาน',
-    'นางยวง  ชาดวง',
-    'นายวีระ  ดาจันทร์พันธ์',
-    'นายค้ำ  ท้าวมะลิ',
-    'นายบุญนำ วันทา',
-    'นายชาญชัย',
-    'พ่อหนึ่ง',
-    'นายธวัชชัย',
-    'นายสุระศักดิ์   สีสวย',
-    'นายไพรวรรณ   อุ้ยแสนสี',
-    'นางนุชรินทร์   มาบุญ'
-  ];
-  const empListData = employeeNames.map(name => [name]);
-  sheetData.getRange(2, 1, empListData.length, 1).setValues(empListData)
-    .setBorder(true, true, true, true, true, true);
+  const employeeNames = [];
+  if (employeeNames.length > 0) {
+    const empListData = employeeNames.map(name => [name]);
+    sheetData.getRange(2, 1, empListData.length, 1).setValues(empListData)
+      .setBorder(true, true, true, true, true, true);
+  }
 
   // คอลัมน์ B: รายชื่อสินค้า
   sheetData.getRange('B1').setValue('รายชื่อสินค้า').setFontWeight('bold').setFontSize(14).setBackground('#e2f0d9');
   const productNames = masterProducts.map(p => [p[0]]);
-  sheetData.getRange(2, 2, productNames.length, 1).setValues(productNames)
-    .setBorder(true, true, true, true, true, true);
+  if (productNames.length > 0) {
+    sheetData.getRange(2, 2, productNames.length, 1).setValues(productNames)
+      .setBorder(true, true, true, true, true, true);
+  }
 
   // คอลัมน์ C, D, E, F (อื่นๆ)
   sheetData.getRange('C1').setValue('บริษัทขนส่ง').setFontWeight('bold').setFontSize(14).setBackground('#fce4d6');
@@ -284,12 +245,12 @@ function setupDatabase() {
   sheetSetup.clear();
   sheetSetup.getRange('A1:B1').setValues([['Key', 'Value']]).setFontWeight('bold').setBackground('#f3f3f3');
   sheetSetup.getRange('A2:B9').setValues([
-    ['APP_NAME', 'NANG-KUM-NANG-KOON Stock Management'],
+    ['APP_NAME', 'Stock Management System'],
     ['API_URL', 'https://script.google.com/macros/s/AKfycbzXPYEAqycWFp_H1iFY8LuFGHtbNBt4kE0tIG25g84IlnqVJlrWLrP7-eu2Y0sx-FLW/exec'],
-    ['COMPANY_NAME', 'หจก.นางค้ำ นางคูณ'],
-    ['LOGO_TEXT_MAIN', 'NANG'],
-    ['LOGO_TEXT_SUB1', 'KUM'],
-    ['LOGO_TEXT_SUB2', 'KOON'],
+    ['COMPANY_NAME', 'บริษัท ของคุณ จำกัด'],
+    ['LOGO_TEXT_MAIN', 'MY'],
+    ['LOGO_TEXT_SUB1', 'COMP'],
+    ['LOGO_TEXT_SUB2', 'ANY'],
     ['LOGO_ICON', 'Package'],
     ['LAST_SETUP', new Date().toLocaleString('th-TH')]
   ]);
